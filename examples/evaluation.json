@@ -1,0 +1,11 @@
+{
+  "k": 3,
+  "mode": "hybrid",
+  "cases": [
+    {"question": "退款申请多久到账", "expected": ["returns"]},
+    {"question": "电子发票", "expected": ["invoice"]},
+    {"question": "快递单号", "expected": ["shipping"]},
+    {"question": "数据快照", "expected": ["backup"]},
+    {"question": "火星着陆点坐标", "refuse": true}
+  ]
+}

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Evidence RAG · 知识库工作台</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div id="welcome">
+    <form id="login">
+      <div class="brand"><span class="mark"></span>Evidence RAG</div>
+      <h1>打开知识库</h1>
+      <label>访问令牌<input id="token" type="password" placeholder="由本机管理员签发" autocomplete="off" required></label>
+      <p>身份和权限由令牌确定。刷新页面后需重新登录。</p>
+      <button class="primary">进入工作台 →</button>
+    </form>
+  </div>
+  <div id="shell" hidden>
+    <aside>
+      <div class="brand"><span class="mark"></span>Evidence RAG</div>
+      <div class="eyebrow">WORKSPACE</div>
+      <nav aria-label="工作台">
+        <button data-page="ask"><span>◈</span>知识问答</button>
+        <button data-page="docs"><span>▤</span>文档库</button>
+        <button data-page="evaluation"><span>◫</span>检索评测</button>
+        <button data-page="history" class="admin"><span>◷</span>版本记录</button>
+        <button data-page="traces"><span>⌁</span>请求追踪</button>
+      </nav>
+      <div id="identity">
+        <div class="eyebrow">CURRENT USER</div>
+        <strong id="user"></strong>
+        <select id="persona" aria-label="切换演示身份">
+          <option value="editor">atlas / 管理员</option><option value="lin">atlas / lin</option>
+          <option value="wei">atlas / wei</option><option value="orbit">orbit / 管理员</option>
+        </select>
+        <button id="logout">退出登录</button>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <div class="row"><span id="tenant"></span><span>/</span><strong id="page"></strong></div>
+        <div class="row"><span class="pill" id="environment"></span><button class="admin primary" id="create">＋ 导入文档</button></div>
+      </header>
+      <div id="content">
+        <section id="ask">
+          <h1>知识问答</h1>
+          <p>从有权阅读的文档中查找答案，逐条核对原文。</p>
+          <form id="search" class="card">
+            <div class="query">
+              <input id="question" aria-label="问题" required maxlength="500" placeholder="输入问题或关键词">
+              <button class="primary">检索 <span>↵</span></button>
+            </div>
+            <div class="row filters">
+              <select id="collection" aria-label="文档集合"></select>
+              <select id="mode" aria-label="检索模式">
+                <option value="hybrid">混合检索</option><option value="keyword">关键词 BM25</option>
+                <option value="vector">向量检索</option>
+              </select>
+              <select id="top" aria-label="最多引用数"><option value="3">Top 3</option><option value="1">Top 1</option><option value="5">Top 5</option></select>
+            </div>
+          </form>
+          <div id="samples" class="row">
+            <span>试一试</span>
+            <button>退款申请多久到账</button><button>快递单号</button>
+            <button>退货仓编码</button><button>火星着陆点坐标</button>
+          </div>
+          <div id="results" aria-live="polite"></div>
+        </section>
+        <section id="docs" hidden>
+          <h1>文档库</h1>
+          <p id="summary"></p>
+          <input type="search" id="filter" placeholder="按标题、标识或集合筛选" aria-label="筛选文档">
+          <div class="card list" id="documents"></div>
+        </section>
+        <section id="evaluation" hidden>
+          <h1>检索评测</h1>
+          <p>以当前身份运行样本集，比较检索质量与拒答结果。评测期间使用同一份可见资料。</p>
+          <div class="card">
+            <form id="evaluate">
+              <label>样本集 · JSON 数组<textarea id="cases" rows="8" required></textarea></label>
+              <div class="row">
+                <select id="evalmode" aria-label="评测模式">
+                  <option value="hybrid">混合检索</option><option value="keyword">关键词 BM25</option>
+                  <option value="vector">向量检索</option>
+                </select>
+                <button class="primary">运行评测</button>
+              </div>
+            </form>
+          </div>
+          <div id="metrics" aria-live="polite"></div>
+        </section>
+        <section id="history" hidden>
+          <h1>版本记录</h1>
+          <p>最近 250 次变更。恢复旧正文将创建新版本，沿用最新的阅读权限。</p>
+          <div class="card row between">
+            <div><strong>事务回滚演练</strong><p>写入一篇临时文档，撤销后检查文档版本与总数。</p></div>
+            <button id="drill">执行演练</button>
+          </div>
+          <p id="drilled" role="status"></p>
+          <div class="card list" id="versions"></div>
+        </section>
+        <section id="traces" hidden>
+          <h1>请求追踪</h1>
+          <p>本人最近 30 次查询。只记录执行状态与耗时，无问题原文或文档内容。</p>
+          <div class="card list" id="requests"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog id="editor">
+    <form id="edit">
+      <div class="row between"><h2 id="editorTitle"></h2><button type="button" data-close aria-label="关闭编辑">×</button></div>
+      <div id="upload"><label>导入 UTF-8 文本文件<input type="file" id="file" accept=".md,.txt,.json"></label>
+        <p>支持 Markdown、TXT 或符合接口约定的 JSON 文档数组。</p></div>
+      <div id="fields">
+        <label>标题<input required id="title" maxlength="140"></label>
+        <div class="split">
+          <label>文档标识<input required id="key" placeholder="refund-policy" maxlength="64"></label>
+          <label>集合<input required id="group" maxlength="64"></label>
+        </div>
+        <label>读者 · 英文逗号分隔，* 对租户内所有人开放<input required id="readers"></label>
+        <label>正文<textarea id="text" rows="7" required maxlength="100000"></textarea></label>
+      </div>
+      <p id="overview"></p>
+      <div class="row between">
+        <button type="button" id="delete" class="danger">删除文档</button>
+        <button class="primary">保存并建立索引</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="viewer">
+    <div class="row between"><h2 id="viewerTitle"></h2><button type="button" data-close aria-label="关闭原文">×</button></div>
+    <p id="viewerMeta"></p>
+    <div id="original"></div>
+    <button id="revise" class="admin">编辑当前文档</button>
+  </dialog>
+  <div id="notice" role="alert" popover="manual"></div>
+</body>
+</html>

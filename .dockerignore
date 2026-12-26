@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!evidence_rag/
+!evidence_rag/*.py
+!evidence_rag/schema.sql
+!evidence_rag/web/
+!evidence_rag/web/index.html
+!evidence_rag/web/app.css
+!evidence_rag/web/app.js
+**/__pycache__
+**/*.pyc
+**/.env*
+**/*.db*
+**/*.sqlite*

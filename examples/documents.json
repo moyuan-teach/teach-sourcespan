@@ -1,0 +1,22 @@
+[
+  {
+    "key": "returns", "title": "退款申请与到账时间", "collection": "service",
+    "expected_version": 0, "readers": ["*"],
+    "text": "订单签收后 7 天内可以申请退款。审核通过后，款项将在 3 个工作日内原路退回。"
+  },
+  {
+    "key": "shipping", "title": "配送与物流", "collection": "service",
+    "expected_version": 0, "readers": ["*"],
+    "text": "可以在订单详情查看快递单号。"
+  },
+  {
+    "key": "invoice", "title": "电子发票开具指南", "collection": "service",
+    "expected_version": 0, "readers": ["*"],
+    "text": "订单完成后，可在发票中心申请电子发票。"
+  },
+  {
+    "key": "backup", "title": "备份与恢复", "collection": "ops",
+    "expected_version": 0, "readers": ["*"],
+    "text": "每日生成备份，保留最近 14 天的数据快照。"
+  }
+]
