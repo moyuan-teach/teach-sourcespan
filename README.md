@@ -2,6 +2,18 @@
 
 本项目用纯 Python 标准库构建**防越权（ACL-First）、防幻觉（Citation Grounding）、可溯源（Offset Provenance）、离线基准剖析（Recall/MRR/NDCG/P95）与原子热回滚（Chaos Guard）**的企业级 RAG 引擎，零第三方运行时依赖。
 
+## 从章节向导开始
+
+在包含 `starter/` 和 `tests/` 的目录中运行。向导会显示处理流程和 8 章对应的源码位置。在交互式终端输入章号即可查看本章检查重点并运行测试，按回车退出。
+
+```bash
+python3 starter/guide.py
+python3 starter/guide.py 2
+python3 starter/guide.py all
+```
+
+第 1 章检查预置基线，其余章节遇到首个失败就停止，便于定位。练习中的 `NotImplementedError` 表示还要补齐相应的 TODO。交付前运行 `all` 调用原有的 `verify.py`，按评分维度查看复查章号，并更新项目根目录的 `verification-report.json`。默认始终检查 `starter/`。
+
 ## 1. 工作目录与环境快速检查
 
 > **统一交付根目录约定**：以下所有命令均在**项目交付根目录**执行（同时包含 `starter/` 与 `tests/`）：
