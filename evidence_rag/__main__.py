@@ -46,7 +46,8 @@ def serve(args, store, demo=False):
         raise KeyboardInterrupt
 
     signal.signal(signal.SIGTERM, stop)
-    app = Library(store, Providers() if demo else Providers.configured())
+    app = Library(store) if demo else Library(
+        store, Providers.configured(), os.getenv("RAG_CANDIDATES", "auto"))
     with Server((args.host, args.port), app, seed(store) if demo else None) as server:
         print(f"Evidence RAG · {'临时演示' if demo else '持久知识库'} · "
               f"http://127.0.0.1:{server.server_port}/", flush=True)
@@ -89,7 +90,7 @@ def main():
         print("ok")
         return
     user = store.authenticate(os.getenv("RAG_TOKEN", ""))
-    app = Library(store, Providers.configured())
+    app = Library(store, Providers.configured(), os.getenv("RAG_CANDIDATES", "auto"))
     if args.cmd == "ask":
         result = app.query(user, {"question": args.question, "mode": args.mode,
                                   "collection": args.collection, "k": args.k})

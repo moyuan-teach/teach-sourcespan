@@ -147,6 +147,7 @@ class HTTPTest(unittest.TestCase):
                                 "text": "编译说明\n\n运行教程", "readers": ["*"], "expected_version": 0}])
             result = app.query(reader, {"question": "安装", "mode": "vector"})
             self.assertEqual(result["trace"]["selection"], "model")
+            self.assertEqual(result["trace"]["candidate_strategy"], "dense_scan")
             self.assertEqual(result["citations"][0]["key"], "new")
             self.assertIn("embedding_model_mismatch", result["trace"]["warnings"])
             self.assertNotIn("EAST-29", str(observed))

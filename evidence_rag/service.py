@@ -6,6 +6,7 @@ from time import perf_counter
 
 from .contracts import Problem, Document, checked, integer, name, text
 from .providers import Providers, Unavailable
+from .indexing import lookup
 from .retrieval import prepare, rank
 from .store import readers, revision
 
@@ -46,9 +47,24 @@ def run_case(rows, question, mode, k, provider):
 
 
 class Library:
-    def __init__(self, store, provider=None):
+    def __init__(self, store, provider=None, candidates="auto"):
+        if candidates not in ("auto", "scan"):
+            raise Problem("RAG_CANDIDATES 可选 auto 或 scan。")
         self.store = store
         self.provider = provider or Providers()
+        self.candidates = candidates
+
+    def _run(self, user, collection, question, mode, k, expected=None):
+        start = perf_counter()
+        strategy, terms = lookup(question, mode, self.provider, self.candidates)
+        rev, rows, total = self.store.selection(user, collection, terms)
+        if expected is not None and expected != rev:
+            raise Problem("评测期间知识库已变化，请重新运行。", 409)
+        elapsed = round((perf_counter() - start) * 1000, 2)
+        result, ranked = run_case(rows, question, mode, k, self.provider)
+        result["trace"].update(candidate_strategy=strategy, visible_chunks=total,
+                               candidate_chunks=len(rows), candidate_ms=elapsed)
+        return rev, result, ranked
 
     def ingest(self, user, batch):
         user.require_admin()
@@ -83,8 +99,7 @@ class Library:
         checked(data, "question mode k collection")
         mode, k, collection = options(data)
         question = text(data.get("question"), 500).strip()
-        rev, rows = self.store.snapshot(user, collection)
-        result, _ = run_case(rows, question, mode, k, self.provider)
+        rev, result, _ = self._run(user, collection, question, mode, k)
         self.store.remember(user, rev, result["trace"])
         return result
 
@@ -103,14 +118,15 @@ class Library:
                     or type(refuse) is not bool or bool(expected) == refuse):
                 raise Problem("每个问题需给出 expected 文档列表，或指定 refuse 为 true。")
             samples.append((text(case.get("question"), 500), set(map(name, expected))))
-        rev, rows = self.store.snapshot(user, collection)
+        rev = None
         details = []
         for question, expected in samples:
-            result, ranked = run_case(rows, question, mode, k, self.provider)
+            rev, result, ranked = self._run(user, collection, question, mode, k, rev)
             positions = [i for i, key in enumerate(ranked, 1) if key in expected]
             cited = {c["key"] for c in result["citations"]}
             ok = bool(cited & expected) if expected else result["status"] == "refused"
             item = {"question": question, "passed": ok, "ranked": ranked,
+                    "candidate_chunks": result["trace"]["candidate_chunks"],
                     "status": result["status"], "ms": result["trace"]["ms"]}
             if expected:
                 ideal = sum(1 / math.log2(i + 2) for i in range(min(k, len(expected))))

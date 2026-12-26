@@ -6,16 +6,19 @@ import secrets
 import sqlite3
 
 from .contracts import Actor, Problem, digest, name
+from . import indexing
 
 # Apply grants to the current version before loading text, terms or vectors.
-VISIBLE = """
- FROM heads h JOIN versions v USING (tenant,key,version)
- WHERE v.tenant=:tenant AND v.operation!='delete'
+ACL = """
  AND (:admin OR EXISTS (
     SELECT 1 FROM grants g WHERE g.tenant=v.tenant AND g.key=v.key
     AND g.version=v.version AND g.reader IN ('*',:name)
  ))
 """
+VISIBLE = """
+ FROM heads h JOIN versions v USING (tenant,key,version)
+ WHERE v.tenant=:tenant AND v.operation!='delete'
+""" + ACL
 META = """v.key,v.title,v.version,v.collection,v.operation,v.created,v.restored_from,
  length(v.text) AS characters,(SELECT count(*) FROM chunks c WHERE
  (c.tenant,c.key,c.version)=(v.tenant,v.key,v.version)) AS chunks"""
@@ -48,11 +51,13 @@ class Store:
         with self.connect() as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
             app_id = db.execute("PRAGMA application_id").fetchone()[0]
-            if (app_id, version) == (0x45524147, 1):
+            if (app_id, version) == (0x45524147, 2):
                 return
-            if not initialize or app_id or version or db.execute("SELECT 1 FROM sqlite_master").fetchone():
-                raise Problem("请选择空文件或兼容版本的 Evidence RAG 数据库。")
-            db.executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
+            if (app_id, version) != (0x45524147, 1):
+                if not initialize or app_id or version or db.execute("SELECT 1 FROM sqlite_master").fetchone():
+                    raise Problem("请选择空文件或兼容版本的 Evidence RAG 数据库。")
+                db.executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
+            indexing.upgrade(db)
 
     @contextmanager
     def connect(self):
@@ -131,21 +136,14 @@ class Store:
             return [dict(row) for row in rows]
 
     def snapshot(self, user, collection):
+        rev, rows, _ = self.selection(user, collection, None)
+        return rev, rows
+
+    def selection(self, user, collection, terms):
         args = dict(scope(user), collection=collection)
-        sql = """WITH visible AS (SELECT v.tenant,v.key,v.version,v.title,v.text,v.collection""" + VISIBLE + """
-            AND (:collection IS NULL OR v.collection=:collection))
-            SELECT v.key,v.version,v.title,v.collection,c.ordinal,c.start,c.end,c.heading,
-               substr(v.text,c.start+1,c.end-c.start) AS quote,c.terms,c.model,c.vector
-            FROM visible v JOIN chunks c USING(tenant,key,version)
-            ORDER BY v.key,c.ordinal LIMIT 10001"""
         with self.transaction(user) as db:
-            rows, budget = [], 32_000_000
-            for row in db.execute(sql, args):
-                budget -= len(row["terms"].encode()) + len(row["vector"].encode())
-                if budget < 0 or len(rows) >= 10_000:
-                    raise Problem("候选索引超过 32 MB 或 10000 个分块，请限定集合。", 413)
-                rows.append(dict(row))
-            return revision(db, user), rows
+            total, rows = indexing.candidates(db, args, terms, ACL)
+            return revision(db, user), rows, total
 
     @staticmethod
     def current(db, user, key, expected):
@@ -175,6 +173,7 @@ class Store:
              json.dumps(c["vector"]), c["model"]) for i, c in enumerate(chunks)])
         db.execute("""INSERT INTO heads VALUES (?,?,?) ON CONFLICT(tenant,key)
                    DO UPDATE SET version=excluded.version""", pk)
+        indexing.replace(db, pk, doc.collection, chunks)
         db.execute("UPDATE tenants SET revision=revision+1 WHERE tenant=?", (user.tenant,))
         return {"key": doc.key, "version": version, "operation": operation, "chunks": len(chunks)}
 

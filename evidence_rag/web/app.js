@@ -180,7 +180,9 @@ function renderAnswer(result) {
   }
   left.append(elt('div', 'divider'), elt('strong', 'small', modes[trace.mode] + ' · ' +
     (trace.selection === 'model' ? '模型选段' : '原文摘录') + ' · ' + trace.ms + ' ms'),
-    elt('p', 'small', '可见 ' + trace.visible_chunks + ' 块 · 跳过风险文本 ' +
+    elt('p', 'small', '可见 ' + trace.visible_chunks + ' 块 · ' +
+      (trace.candidate_strategy === 'postings' ? '倒排召回 ' : '扫描 ') +
+      trace.candidate_chunks + ' 块 · 跳过风险文本 ' +
       trace.excluded_unsafe + ' 块 · 达到阈值 ' + (trace.qualified_chunks || 0) + ' 块'),
     elt('small', 'mono muted', 'ID ' + trace.id));
   const warnings = {selector_unavailable: '模型选段不可用，已返回原文摘录。',
