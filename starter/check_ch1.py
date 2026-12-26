@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chapter 1 standalone baseline check for Evidence RAG (corpus loading & ACL visibility)."""
+"""Chapter 1 standalone baseline check for SourceSpan (corpus loading & ACL visibility)."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -43,7 +43,7 @@ def main() -> int:
 
     print()
     print("Next steps (run from the project deliverable root):")
-    print("  1. python -m pytest tests/test_evidence_rag.py -v")
+    print("  1. python -m pytest tests/test_sourcespan.py -v")
     print("  2. python starter/verify.py")
     return 0 if ok else 1
 

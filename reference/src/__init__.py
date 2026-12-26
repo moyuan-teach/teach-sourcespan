@@ -1,4 +1,4 @@
-from .assistant import EvidenceRAGAssistant, load_corpus
+from .assistant import EvidenceRAGAssistant, SourceSpanAssistant, load_corpus
 from .benchmark import (
     BenchmarkSummary,
     EvalCase,
@@ -35,6 +35,7 @@ __all__ = [
     "Document",
     "DocumentChunker",
     "EvalCase",
+    "SourceSpanAssistant",
     "EvidenceRAGAssistant",
     "HybridRetriever",
     "QueryMetrics",

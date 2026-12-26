@@ -83,11 +83,11 @@ def check(chapter, target):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Evidence RAG · 运行单章测试或完整验收")
+    parser = argparse.ArgumentParser(description="SourceSpan · 运行单章测试或完整验收")
     parser.add_argument("step", nargs="?", choices=STEPS, type=lambda s: s.lstrip("0"))
     parser.add_argument("--target", choices=["starter", "reference"], default="starter")
     args = parser.parse_args()
-    print(f"\n  Evidence RAG    /    {args.target}\n  文档 → 分块 → 权限过滤 → 混合检索 → 引用核验 → 回答")
+    print(f"\n  SourceSpan    /    {args.target}\n  文档 → 分块 → 权限过滤 → 混合检索 → 引用核验 → 回答")
     if not (ROOT / args.target).is_dir() or not (ROOT / "tests" / verify.TEST_FILENAME).is_file():
         parser.error(f"请确认同一项目下包含 {args.target}/ 和 tests/。学员包请选择 starter。")
     step = args.step

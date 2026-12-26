@@ -32,7 +32,7 @@ def load_corpus(path: Path) -> List[Document]:
     return docs
 
 
-class EvidenceRAGAssistant:
+class SourceSpanAssistant:
     """End-to-end Evidence-First RAG pipeline with atomic snapshot replace & tracing."""
 
     def __init__(
@@ -140,3 +140,7 @@ class EvidenceRAGAssistant:
             refusal_reason=refusal_reason,
             warnings=warnings,
         )
+
+
+# Existing notebooks may still import this class by its original name.
+EvidenceRAGAssistant = SourceSpanAssistant

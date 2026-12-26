@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Dict, Mapping, Optional, Sequence, Tuple, Union
 
-from .assistant import EvidenceRAGAssistant
+from .assistant import SourceSpanAssistant
 
 
 @dataclass(frozen=True)
@@ -128,7 +128,7 @@ def percentile_ms(samples_ms: Sequence[float], percentile: float) -> float:
 
 
 def run_retrieval_benchmark(
-    assistant: EvidenceRAGAssistant,
+    assistant: SourceSpanAssistant,
     cases: Sequence[EvalCase],
     k: int = 3,
     *,

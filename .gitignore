@@ -7,6 +7,7 @@ venv/
 verification-report.json
 *.sqlite3
 *.db
+.sourcespan/
 .evidence-rag/
 *.sqlite3-*
 *.db-*

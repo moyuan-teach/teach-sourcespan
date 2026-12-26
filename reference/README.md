@@ -1,6 +1,6 @@
-# Evidence RAG · 证据优先的知识问答引擎
+# SourceSpan · 证据优先的知识问答引擎
 
-本目录包含 Stage 1 旗舰实战项目 **Evidence RAG** 的参考实现（零外部运行时依赖，仅使用 Python 3.9+ 标准库与 `pytest`）。
+本目录包含 Stage 1 旗舰实战项目 **SourceSpan** 的参考实现（零外部运行时依赖，仅使用 Python 3.9+ 标准库与 `pytest`）。
 
 ## 目录结构
 
@@ -17,6 +17,6 @@
 ## 快速运行（在项目根目录执行）
 
 ```bash
-MOYUAN_TEST_TARGET=reference python -m pytest tests/test_evidence_rag.py -v
+MOYUAN_TEST_TARGET=reference python -m pytest tests/test_sourcespan.py -v
 python reference/verify.py --target reference
 ```

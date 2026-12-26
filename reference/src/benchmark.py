@@ -5,7 +5,7 @@ import math
 import time
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
-from .assistant import EvidenceRAGAssistant
+from .assistant import SourceSpanAssistant
 
 
 @dataclass(frozen=True)
@@ -192,13 +192,13 @@ def percentile_ms(samples_ms: Sequence[float], percentile: float) -> float:
 
 
 def run_retrieval_benchmark(
-    assistant: EvidenceRAGAssistant,
+    assistant: SourceSpanAssistant,
     cases: Sequence[EvalCase],
     k: int = 3,
     *,
     max_per_doc: int = 1,
 ) -> BenchmarkSummary:
-    """Run an offline retrieval & latency benchmark against EvidenceRAGAssistant."""
+    """Run an offline retrieval & latency benchmark against SourceSpanAssistant."""
     if not cases:
         raise ValueError("cases must not be empty")
     if type(k) is not int or not 1 <= k <= 5:

@@ -42,7 +42,7 @@ class Server(ThreadingHTTPServer):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "EvidenceRAG"
+    server_version = "SourceSpan"
     sys_version = ""
     timeout = 12
 

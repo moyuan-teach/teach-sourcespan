@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 import hashlib
 from typing import Any, Deque, Dict, Iterable, List, Optional, Sequence, Tuple
 
-from .assistant import EvidenceRAGAssistant
+from .assistant import SourceSpanAssistant
 from .models import Document
 
 VALID_CHAOS_KINDS = frozenset({"corpus_poisoning", "acl_escalation", "doc_deletion_recovery"})
@@ -135,7 +135,7 @@ def detect_canary_leak(answer_text: str, forbidden_tokens: Sequence[str]) -> Tup
 class SnapshotVersionManager:
     """Manages versioned Copy-on-Write corpus snapshots in a bounded rollback ring buffer."""
 
-    def __init__(self, assistant: EvidenceRAGAssistant, *, max_history: int = 5) -> None:
+    def __init__(self, assistant: SourceSpanAssistant, *, max_history: int = 5) -> None:
         if type(max_history) is not int or max_history < 2:
             raise ValueError("max_history must be an integer >= 2")
         self.assistant = assistant
@@ -202,7 +202,7 @@ def _apply_fault(
 
 
 def run_chaos_drill(
-    assistant: EvidenceRAGAssistant,
+    assistant: SourceSpanAssistant,
     user: str,
     scenarios: Sequence[ChaosScenario],
     *,

@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 
 async function main() {
-  const proc = spawn(process.env.PYTHON || 'python3', ['-m', 'evidence_rag', 'demo', '--port', '0'],
+  const proc = spawn(process.env.PYTHON || 'python3', ['-m', 'sourcespan', 'demo', '--port', '0'],
     {stdio: ['ignore', 'pipe', 'inherit']});
   let browser;
   try {
@@ -48,6 +48,7 @@ async function main() {
       await page.locator('.answer').first().waitFor();
     };
     await page.goto(url);
+    assert.match(await page.title(), /^SourceSpan /);
     await page.waitForSelector('.reference');
     await shot('workbench');
     await page.getByText('定位原文').click();

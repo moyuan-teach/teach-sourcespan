@@ -102,7 +102,7 @@ class TraceRecord:
 
 @dataclass(frozen=True)
 class AnswerResult:
-    """Final contract returned by EvidenceRAGAssistant.answer()."""
+    """Final contract returned by SourceSpanAssistant.answer()."""
 
     status: str
     answer: str

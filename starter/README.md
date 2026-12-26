@@ -1,4 +1,4 @@
-# Evidence RAG · 多租户知识库、版本化索引与可追溯问答
+# SourceSpan · 多租户 RAG 知识库与可追溯问答
 
 ## 先启动完整服务
 
@@ -7,7 +7,7 @@
 使用 Python 3.12。从官网下载的压缩包解压后进入 `service/`，已克隆独立工程则从仓库根目录开始。以下两条命令各在该目录执行，第一条启动服务，第二条在另一终端运行系统测试。无需先完成分章练习。
 
 ```bash
-python3 -m evidence_rag demo
+python3 -m sourcespan demo
 python3 -m unittest discover -s integration -v
 ```
 
@@ -35,8 +35,8 @@ python3 starter/guide.py all
 
 > **统一交付根目录约定**：以下所有命令均在**项目交付根目录**执行（同时包含 `starter/` 与 `tests/`）：
 > - 下载 `starter.zip` 解压后：直接进入解压根目录即可。
-> - 克隆独立公开仓（`teach-evidence-rag`）：进入仓库根目录即可。
-> - 在平台 Monorepo 中练习：先执行 `cd content/projects/evidence-rag`。
+> - 克隆独立公开仓（`teach-sourcespan`）：进入仓库根目录即可。
+> - 在平台 Monorepo 中练习：先执行 `cd content/projects/sourcespan`。
 > - 跨平台提示：Windows PowerShell/CMD 直接运行 `python`；macOS/Linux 如无 `python` 别名可用 `python3` 替代。
 
 ```bash
@@ -50,7 +50,7 @@ python -m pytest --version # 仅测试运行器需要 pytest
 <项目交付根目录>/
 ├── README.md                # 本实战手册（starter.zip 解压即位于根目录）
 ├── tests/
-│   └── test_evidence_rag.py # 17 项全量回归测试（16 项领域契约 + 1 项真实报告核验，默认测 starter/）
+│   └── test_sourcespan.py # 17 项全量回归测试（16 项领域契约 + 1 项真实报告核验，默认测 starter/）
 └── starter/
     ├── README.md            # 同本实战手册（完成后可补充个人实验复盘）
     ├── check_ch1.py         # [Ch1 独立脚本] 验证语料加载与三角色 ACL 可见性基线（9 / 8 / 9）
@@ -83,32 +83,32 @@ python -m pytest --version # 仅测试运行器需要 pytest
 
 ## 4. 分章节与全量验收命令（交付根目录执行）
 
-> **默认目标契约**：`tests/test_evidence_rag.py` 与 `starter/verify.py` 默认**始终测试 `starter/`**（零静默回退，无需修改 `tests/`）。仅在包含 `reference/` 的完整仓库中核对参考基线时，才显式传入 `MOYUAN_TEST_TARGET=reference` 或 `--target reference`。
+> **默认目标契约**：`tests/test_sourcespan.py` 与 `starter/verify.py` 默认**始终测试 `starter/`**（零静默回退，无需修改 `tests/`）。仅在包含 `reference/` 的完整仓库中核对参考基线时，才显式传入 `MOYUAN_TEST_TARGET=reference` 或 `--target reference`。
 
 ```bash
 # Ch1 独立语料与 ACL 可见性基线（仅校验第 1 章，不代表结项）
 python starter/check_ch1.py
 
 # Ch2 分块与偏移（2 项）
-python -m pytest tests/test_evidence_rag.py -k chunker -v
+python -m pytest tests/test_sourcespan.py -k chunker -v
 
 # Ch3 分词、ACL 与混合检索
-python -m pytest tests/test_evidence_rag.py -k "acl or retrieval or tokenizer" -v
+python -m pytest tests/test_sourcespan.py -k "acl or retrieval or tokenizer" -v
 
 # Ch4 注入中和、拒答与反向引用核验
-python -m pytest tests/test_evidence_rag.py -k "injection or refusal or citation" -v
+python -m pytest tests/test_sourcespan.py -k "injection or refusal or citation" -v
 
 # Ch5 原子快照、链路追踪与入参校验
-python -m pytest tests/test_evidence_rag.py -k "atomic_snapshot or trace" -v
+python -m pytest tests/test_sourcespan.py -k "atomic_snapshot or trace" -v
 
 # Ch7 离线基准指标与 P95 延迟剖析（2 项）
-python -m pytest tests/test_evidence_rag.py -k benchmark -v
+python -m pytest tests/test_sourcespan.py -k benchmark -v
 
 # Ch8 混沌演练、金丝雀防泄露与快照热回滚（2 项）
-python -m pytest tests/test_evidence_rag.py -k chaos -v
+python -m pytest tests/test_sourcespan.py -k chaos -v
 
 # 全量 17 项回归测试（16 项领域测试 + 1 项真实 verify.py 报告契约核验）
-python -m pytest tests/test_evidence_rag.py -v
+python -m pytest tests/test_sourcespan.py -v
 
 # 生成 Schema 2.0 验收报告（默认写出 ./verification-report.json，支持 --output <path>）
 python starter/verify.py
@@ -118,11 +118,11 @@ python starter/verify.py
 
 ```bash
 # macOS / Linux
-MOYUAN_TEST_TARGET=reference python -m pytest tests/test_evidence_rag.py -v
+MOYUAN_TEST_TARGET=reference python -m pytest tests/test_sourcespan.py -v
 python starter/verify.py --target reference
 
 # Windows PowerShell
-$env:MOYUAN_TEST_TARGET="reference"; python -m pytest tests/test_evidence_rag.py -v
+$env:MOYUAN_TEST_TARGET="reference"; python -m pytest tests/test_sourcespan.py -v
 python starter/verify.py --target reference
 ```
 

@@ -44,8 +44,8 @@ def _load_mod(mod_name: str, file_path: Path):
     return mod
 
 
-_pkg = _load_pkg(f"evidence_rag_{TARGET_NAME}_src", TARGET_DIR / "src")
-EvidenceRAGAssistant = _pkg.EvidenceRAGAssistant
+_pkg = _load_pkg(f"sourcespan_{TARGET_NAME}_src", TARGET_DIR / "src")
+SourceSpanAssistant = _pkg.SourceSpanAssistant
 load_corpus = _pkg.load_corpus
 DocumentChunker = _pkg.DocumentChunker
 CitationGrounder = _pkg.CitationGrounder
@@ -65,7 +65,7 @@ SnapshotVersionManager = _pkg.SnapshotVersionManager
 compute_corpus_digest = _pkg.compute_corpus_digest
 detect_canary_leak = _pkg.detect_canary_leak
 run_chaos_drill = _pkg.run_chaos_drill
-verify_mod = _load_mod(f"evidence_rag_{TARGET_NAME}_verify", TARGET_DIR / "verify.py")
+verify_mod = _load_mod(f"sourcespan_{TARGET_NAME}_verify", TARGET_DIR / "verify.py")
 
 
 @pytest.fixture
@@ -75,7 +75,7 @@ def corpus_docs():
 
 @pytest.fixture
 def assistant(corpus_docs):
-    return EvidenceRAGAssistant(corpus_docs)
+    return SourceSpanAssistant(corpus_docs)
 
 
 def test_chunker_preserves_provenance_and_overlap():
@@ -268,7 +268,7 @@ def test_verify_script_report_schema(tmp_path):
     loaded = json.loads(report_path.read_text(encoding="utf-8"))
     assert loaded == report
     assert loaded["schema_version"] == "2.0"
-    assert loaded["project_slug"] == "evidence-rag"
+    assert loaded["project_slug"] == "sourcespan"
     assert loaded["target"] == TARGET_NAME
 
     ws_digest = loaded["workspace_digest"]

@@ -6,8 +6,8 @@ from statistics import median
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-from evidence_rag.service import Library
-from evidence_rag.store import Store
+from sourcespan.service import Library
+from sourcespan.store import Store
 
 
 def run(path, size, rounds):

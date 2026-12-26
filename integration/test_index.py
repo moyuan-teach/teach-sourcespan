@@ -5,10 +5,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from evidence_rag.contracts import Problem
-from evidence_rag.demo import seed
-from evidence_rag.service import Library
-from evidence_rag.store import Store
+from sourcespan.contracts import Problem
+from sourcespan.demo import seed
+from sourcespan.service import Library
+from sourcespan.store import Store
 
 
 def record(key, text, version=0, readers=None):
@@ -82,7 +82,7 @@ class IndexTest(unittest.TestCase):
         # Downgrade the disposable fixture to the original v1 layout.
         with self.store.connect() as db:
             db.executescript("DROP TABLE postings; DROP TABLE catalog; PRAGMA user_version=1;")
-        with patch("evidence_rag.indexing._add", side_effect=sqlite3.OperationalError("temporary failure")):
+        with patch("sourcespan.indexing._add", side_effect=sqlite3.OperationalError("temporary failure")):
             with self.assertRaises(sqlite3.OperationalError):
                 Store(self.path)
         with self.store.connect() as db:

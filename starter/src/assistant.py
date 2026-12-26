@@ -27,7 +27,7 @@ def load_corpus(path: Path) -> List[Document]:
     ]
 
 
-class EvidenceRAGAssistant:
+class SourceSpanAssistant:
     """End-to-end Evidence-First RAG pipeline with atomic snapshot replace & tracing."""
 
     def __init__(
@@ -48,7 +48,7 @@ class EvidenceRAGAssistant:
     def replace(self, documents: Iterable[Document]) -> None:
         # TODO(chapter-5): 校验文档 ID 唯一性、版本号与非空正文，
         # 重新分块并构建新检索器，最后原子替换 self.documents / self.chunks / self.retriever。
-        raise NotImplementedError("Implement EvidenceRAGAssistant.replace in Chapter 5")
+        raise NotImplementedError("Implement SourceSpanAssistant.replace in Chapter 5")
 
     def answer(
         self,
@@ -60,4 +60,8 @@ class EvidenceRAGAssistant:
     ) -> AnswerResult:
         # TODO(chapter-5): 校验输入参数，串联 retriever -> grounder -> verify_citations，
         # 在引用校验失败时自动降级为拒答，并记录完整 TraceRecord 到 self.traces。
-        raise NotImplementedError("Implement EvidenceRAGAssistant.answer in Chapter 5")
+        raise NotImplementedError("Implement SourceSpanAssistant.answer in Chapter 5")
+
+
+# Existing notebooks may still import this class by its original name.
+EvidenceRAGAssistant = SourceSpanAssistant

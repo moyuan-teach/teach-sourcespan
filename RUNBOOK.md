@@ -1,12 +1,14 @@
-# Evidence RAG 运行手册
+# SourceSpan 运行手册
 
 ## 首次体验
 
-用 Python 3.12 或更新版本，在包含 `evidence_rag/` 的目录运行。核心服务、演示数据和系统测试只使用标准库。
+用 Python 3.12 或更新版本，在包含 `sourcespan/` 的目录运行。核心服务、演示数据和系统测试只使用标准库。
 
 ```bash
-python3 -m evidence_rag demo
+python3 -m sourcespan demo
 ```
+
+直接运行模块无需安装。若要从其他目录使用命令，可在全新虚拟环境中进入含 `pyproject.toml` 的目录，运行 `python3 -m pip install .`，再执行 `sourcespan demo`。
 
 在浏览器访问 [本机工作台](http://127.0.0.1:8766/)。端口冲突可加 `--port 0`，按终端打印的地址访问。演示只监听回环地址，使用独立临时数据库，忽略持久库参数与外部模型配置。退出时按 Ctrl+C。演示允许本机用户自由切换身份，只应使用合成数据。
 
@@ -20,17 +22,19 @@ python3 -m evidence_rag demo
 在受信任的本机使用。数据库文件、WAL、备份与令牌都需要限制访问。以下为 Bash 示例。首次运行 `issue` 创建数据库，签发 256 位随机令牌，标准输出只有令牌。把令牌保存在个人凭据管理工具里，避免粘贴进代码和工单。
 
 ```bash
-export RAG_TOKEN="$(python3 -m evidence_rag issue atlas editor --role admin)"
-python3 -m evidence_rag issue atlas lin --role reader
-python3 -m evidence_rag ingest examples/documents.json
-python3 -m evidence_rag ask '退款申请多久到账' --mode hybrid --collection service -k 3
-python3 -m evidence_rag evaluate examples/evaluation.json
-python3 -m evidence_rag serve --host 127.0.0.1 --port 8766
+export RAG_TOKEN="$(python3 -m sourcespan issue atlas editor --role admin)"
+python3 -m sourcespan issue atlas lin --role reader
+python3 -m sourcespan ingest examples/documents.json
+python3 -m sourcespan ask '退款申请多久到账' --mode hybrid --collection service -k 3
+python3 -m sourcespan evaluate examples/evaluation.json
+python3 -m sourcespan serve --host 127.0.0.1 --port 8766
 ```
 
 `serve` 没有演示登录入口。网页需要粘贴本机签发的令牌，保存在当前页面内存，退出或刷新后重新输入。若需要直接复制管理员令牌，可单独运行 `issue` 并自行设置 `RAG_TOKEN`。使用完毕后 `unset RAG_TOKEN`。CLI 调用读取环境变量，服务端根据请求中的 Bearer 凭据查库。数据库只保存令牌摘要。相同账号重复签发需显式追加 `--rotate` 并指定角色，旧令牌随即失效。令牌没有到期时间，应定期轮换。
 
-默认位置是当前目录下的 `.evidence-rag/library.sqlite3`。切换数据库时对每条命令使用相同的全局选项，如 `python3 -m evidence_rag --db /path/to/lab.sqlite3 serve`。启动服务前先在目标路径执行 `issue`。只允许由本机数据库管理者使用签发、备份与完整性检查命令。
+新库默认写入当前目录下的 `.sourcespan/library.sqlite3`。升级时若只有原库 `.evidence-rag/library.sqlite3`，命令继续原地使用它。两个文件都存在时，默认读取新位置。旧的 `python3 -m evidence_rag` 启动命令和 Python 导入仍可使用，`RAG_*` 配置不变。
+
+切换数据库时对每条命令使用相同的全局选项，如 `python3 -m sourcespan --db /path/to/lab.sqlite3 serve`。启动服务前先在目标路径执行 `issue`。只允许由本机数据库管理者使用签发、备份与完整性检查命令。
 
 ## HTTP 使用
 
@@ -122,9 +126,9 @@ export RAG_SELECT_MODEL=your-selection-model
 
 ```bash
 python3 -m unittest discover -s integration -v
-python3 -m evidence_rag check
-python3 -m evidence_rag backup snapshot.sqlite3
-python3 -m evidence_rag --db snapshot.sqlite3 check
+python3 -m sourcespan check
+python3 -m sourcespan backup snapshot.sqlite3
+python3 -m sourcespan --db snapshot.sqlite3 check
 ```
 
 集成测试仅在临时目录建库，使用随机回环端口，模型接口使用模拟服务。已安装 Playwright 和 Chromium 的环境也可运行 `node integration/browser.cjs`，通过 `SHOT_DIR` 指向已有目录保存桌面和手机截图。可指定 `CHROMIUM_EXECUTABLE_PATH`。
@@ -136,12 +140,12 @@ python3 -m evidence_rag --db snapshot.sqlite3 check
 ## 容器
 
 ```bash
-docker build -t evidence-rag:local .
-docker volume create evidence-rag-lab
-docker run --rm -v evidence-rag-lab:/data evidence-rag:local issue atlas editor --role admin
-docker run --rm --read-only -v evidence-rag-lab:/data -p 127.0.0.1:8766:8766 evidence-rag:local
+docker build -t sourcespan:local .
+docker volume create sourcespan-lab
+docker run --rm -v sourcespan-lab:/data sourcespan:local issue atlas editor --role admin
+docker run --rm --read-only -v sourcespan-lab:/data -p 127.0.0.1:8766:8766 sourcespan:local
 ```
 
-首次签发的令牌用于网页登录。容器内用非 root 身份监听所有网卡，宿主端口仅映射到回环，内外端口需相同。请使用独立且可信的容器网络。
+已有数据卷的部署要沿用原卷名，挂载到相同的 `/data` 目录。首次签发的令牌用于网页登录。容器内用非 root 身份监听所有网卡，宿主端口仅映射到回环，内外端口需相同。请使用独立且可信的容器网络。
 
 此服务针对单机、小型知识库与工程实训设计。SQLite 单写入者，最多 12 个并发连接。每次检索仍需汇总有权查看的文档元数据，密集向量分支对可见分块线性评分。内置 HTTP 服务没有 TLS、面向公网的限流或高可用保证。不要直接暴露公网。更大规模的部署需另外规划网关认证、分布式索引、权限同步、审计策略、容量测试及数据生命周期。

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run automated verification checks for evidence-rag and emit verification-report.json (Schema 2.0)."""
+"""Run automated verification checks for sourcespan and emit verification-report.json (Schema 2.0)."""
 from __future__ import annotations
 
 import argparse
@@ -13,8 +13,8 @@ import subprocess
 import sys
 from typing import Dict, List, Optional, Tuple
 
-PROJECT_SLUG = "evidence-rag"
-TEST_FILENAME = "test_evidence_rag.py"
+PROJECT_SLUG = "sourcespan"
+TEST_FILENAME = "test_sourcespan.py"
 EXPECTED_MIN_TESTS = 16
 VALID_TARGETS = ("starter", "reference")
 

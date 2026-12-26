@@ -11,11 +11,11 @@ import threading
 import unittest
 from unittest.mock import patch
 
-from evidence_rag.contracts import Problem
-from evidence_rag.demo import seed
-from evidence_rag.providers import Providers, Unavailable
-from evidence_rag.service import Library
-from evidence_rag.store import Store
+from sourcespan.contracts import Problem
+from sourcespan.demo import seed
+from sourcespan.providers import Providers, Unavailable
+from sourcespan.service import Library
+from sourcespan.store import Store
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -190,14 +190,14 @@ class LibraryTest(unittest.TestCase):
         with self.assertRaises(Problem):
             Store(other)
         backup = self.path.with_name("snapshot.sqlite3")
-        cmd = [sys.executable, "-m", "evidence_rag", "--db", str(self.path), "backup", str(backup)]
+        cmd = [sys.executable, "-m", "sourcespan", "--db", str(self.path), "backup", str(backup)]
         subprocess.run(cmd, check=True, cwd=ROOT, capture_output=True)
         self.assertEqual(subprocess.run(cmd, cwd=ROOT, capture_output=True).returncode, 2)
         self.assertEqual(self.store.history(self.user), Store(backup).history(self.user))
 
     def test_cli_lifecycle(self):
         env = {k: v for k, v in os.environ.items() if not k.startswith("RAG_")}
-        cmd = [sys.executable, "-m", "evidence_rag", "--db", str(self.path.with_name("cli.sqlite3"))]
+        cmd = [sys.executable, "-m", "sourcespan", "--db", str(self.path.with_name("cli.sqlite3"))]
 
         def run(*args):
             return subprocess.run(cmd + list(args), env=env, cwd=ROOT, text=True,

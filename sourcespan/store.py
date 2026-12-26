@@ -55,7 +55,7 @@ class Store:
                 return
             if (app_id, version) != (0x45524147, 1):
                 if not initialize or app_id or version or db.execute("SELECT 1 FROM sqlite_master").fetchone():
-                    raise Problem("请选择空文件或兼容版本的 Evidence RAG 数据库。")
+                    raise Problem("请选择空文件或兼容版本的 SourceSpan 数据库。")
                 db.executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
             indexing.upgrade(db)
 

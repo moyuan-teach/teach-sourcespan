@@ -11,12 +11,12 @@ import tempfile
 import threading
 import unittest
 
-from evidence_rag.contracts import Problem
-from evidence_rag.demo import seed
-from evidence_rag.http import Server
-from evidence_rag.providers import Providers, Unavailable
-from evidence_rag.service import Library
-from evidence_rag.store import Store
+from sourcespan.contracts import Problem
+from sourcespan.demo import seed
+from sourcespan.http import Server
+from sourcespan.providers import Providers, Unavailable
+from sourcespan.service import Library
+from sourcespan.store import Store
 
 
 @contextmanager
@@ -107,17 +107,17 @@ class HTTPTest(unittest.TestCase):
     @unittest.skipIf(sys.platform == "win32", "requires POSIX SIGTERM")
     def test_demo_sigterm_removes_temporary_database(self):
         with tempfile.TemporaryDirectory() as parent:
-            proc = subprocess.Popen([sys.executable, "-m", "evidence_rag", "demo", "--port", "0"],
+            proc = subprocess.Popen([sys.executable, "-m", "sourcespan", "demo", "--port", "0"],
                                     env={**os.environ, "TMPDIR": parent}, stdout=subprocess.PIPE, text=True)
             try:
                 self.assertIn("127.0.0.1", proc.stdout.readline())
-                self.assertTrue(list(Path(parent).glob("evidence-rag-*")))
+                self.assertTrue(list(Path(parent).glob("sourcespan-*")))
             finally:
                 proc.stdout.close()
                 proc.terminate()
                 proc.wait(timeout=5)
             self.assertEqual(proc.returncode, 0)
-            self.assertFalse(list(Path(parent).glob("evidence-rag-*")))
+            self.assertFalse(list(Path(parent).glob("sourcespan-*")))
 
     def test_model_wire_contract_and_scope(self):
         observed = []
